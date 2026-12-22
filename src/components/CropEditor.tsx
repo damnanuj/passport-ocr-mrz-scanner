@@ -9,7 +9,8 @@ interface Props {
   width: number; // natural image size
   height: number;
   quad: Quad;
-  detected: boolean; // corners came from auto detection
+  detected: boolean; // auto detection found the page
+  mode: "auto" | "full" | "custom"; // what the current corners are
   onChange: (quad: Quad) => void;
   onAutoDetect: () => void;
   onFullImage: () => void;
@@ -23,6 +24,7 @@ export default function CropEditor({
   height,
   quad,
   detected,
+  mode,
   onChange,
   onAutoDetect,
   onFullImage,
@@ -76,7 +78,7 @@ export default function CropEditor({
         </span>
       </div>
 
-      <div className="guilloche-dark flex justify-center p-4 sm:p-6">
+      <div className="guilloche-dark flex flex-col items-center p-4 sm:p-6">
         <div className="relative">
           <img
             src={imageUrl}
@@ -128,45 +130,74 @@ export default function CropEditor({
             ))}
           </svg>
         </div>
+        <p className="mt-4 flex items-center justify-center gap-2 text-center font-mono text-[11px] tracking-wider text-white/60 uppercase">
+          <DragIcon />
+          {detected ? "Drag the gold corners to fit the page" : "Drag the corners onto the page"}
+        </p>
       </div>
 
-      <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-ink-700/80">
-          {detected
-            ? "Drag the gold corners onto the edges of the photo page, then read the MRZ."
-            : "Drag the gold corners onto the photo page, or scan the full image."}
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="rounded-lg px-3 py-2 text-sm font-medium text-ink-700/70 hover:text-ink-900"
+      <div className="flex flex-col-reverse gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-medium text-ink-700/70 hover:text-ink-900"
+        >
+          <span aria-hidden>←</span> Choose another photo
+        </button>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div
+            role="radiogroup"
+            aria-label="Crop area"
+            className="grid grid-cols-3 rounded-lg border border-ink-900/10 bg-paper-50 p-1 text-sm font-medium"
           >
-            Choose another
-          </button>
-          <button
-            type="button"
-            onClick={onAutoDetect}
-            className="rounded-lg border border-ink-900/15 px-3 py-2 text-sm font-medium text-ink-900 hover:bg-paper-50"
-          >
-            Auto detect
-          </button>
-          <button
-            type="button"
-            onClick={onFullImage}
-            className="rounded-lg border border-ink-900/15 px-3 py-2 text-sm font-medium text-ink-900 hover:bg-paper-50"
-          >
-            Full image
-          </button>
+            {(
+              [
+                ["auto", "Auto", detected ? onAutoDetect : undefined],
+                ["full", "Full image", onFullImage],
+                ["custom", "Custom", undefined],
+              ] as const
+            ).map(([key, label, action]) => {
+              const on = mode === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  disabled={!action && !on}
+                  onClick={action}
+                  className={`rounded-md px-3 py-1.5 whitespace-nowrap transition ${
+                    on
+                      ? "bg-white text-ink-900 shadow-sm ring-1 ring-ink-900/10"
+                      : action
+                        ? "text-ink-700/70 hover:text-ink-900"
+                        : "text-ink-700/30"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded-lg bg-ink-900 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-ink-800 focus-visible:ring-4 focus-visible:ring-gold-400/40 focus-visible:outline-none"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink-900 px-5 py-2.5 text-sm font-medium whitespace-nowrap text-white shadow-sm hover:bg-ink-800 focus-visible:ring-4 focus-visible:ring-gold-400/40 focus-visible:outline-none"
           >
-            Crop and read MRZ →
+            Crop and read MRZ <span aria-hidden>→</span>
           </button>
         </div>
       </div>
     </div>
+  );
+}
+
+function DragIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path d="M12 3v18M3 12h18M12 3l-3 3m3-3 3 3M12 21l-3-3m3 3 3-3M3 12l3-3m-3 3 3 3M21 12l-3-3m3 3-3 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

@@ -7,6 +7,7 @@ import PassportDropzone from "@/components/PassportDropzone";
 import ScanLog from "@/components/ScanLog";
 import ScanPreview from "@/components/ScanPreview";
 import type { Step } from "@/components/StepIndicator";
+import type { Quad } from "@/lib/crop";
 import { usePassportScan, type ScanStatus } from "@/hooks/usePassportScan";
 
 const STEP: Record<ScanStatus, Step> = {
@@ -16,6 +17,9 @@ const STEP: Record<ScanStatus, Step> = {
   success: 3,
   error: 3,
 };
+
+const sameQuad = (a: Quad, b: Quad) =>
+  a.every((p, i) => Math.abs(p.x - b[i].x) < 0.5 && Math.abs(p.y - b[i].y) < 0.5);
 
 export default function Home() {
   const {
@@ -54,6 +58,18 @@ export default function Home() {
               height={crop.height}
               quad={crop.quad}
               detected={Boolean(crop.detectedQuad)}
+              mode={
+                crop.detectedQuad && sameQuad(crop.quad, crop.detectedQuad)
+                  ? "auto"
+                  : sameQuad(crop.quad, [
+                        { x: 0, y: 0 },
+                        { x: crop.width, y: 0 },
+                        { x: crop.width, y: crop.height },
+                        { x: 0, y: crop.height },
+                      ])
+                    ? "full"
+                    : "custom"
+              }
               onChange={setQuad}
               onAutoDetect={autoDetect}
               onFullImage={selectFullImage}
@@ -119,7 +135,7 @@ export default function Home() {
         )}
       </main>
 
-      <footer className="border-t border-ink-900/10 py-5 text-center font-mono text-[11px] tracking-wider text-ink-700/50 uppercase">
+      <footer className="border-t border-ink-900/10 px-5 py-5 text-center font-mono text-[11px] tracking-wider text-ink-700/50 uppercase">
         Processed on this device · Images are never uploaded
       </footer>
     </>
