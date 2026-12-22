@@ -24,6 +24,7 @@ const sameQuad = (a: Quad, b: Quad) =>
 export default function Home() {
   const {
     status,
+    progress,
     log,
     error,
     imageUrl,
@@ -81,15 +82,15 @@ export default function Home() {
         ) : (
           <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             <div className="flex flex-col gap-3 lg:sticky lg:top-6">
-              {imageUrl && <ScanPreview imageUrl={imageUrl} status={status} />}
+              {imageUrl && <ScanPreview imageUrl={imageUrl} status={status} progress={progress} />}
               <div className="flex flex-wrap gap-2">
                 {crop && status !== "scanning" && (
                   <button type="button" onClick={editCrop} className={secondary}>
-                    Adjust crop
+                    ← Adjust crop
                   </button>
                 )}
                 <button type="button" onClick={reset} className={secondary}>
-                  Scan another
+                  Scan another passport
                 </button>
               </div>
             </div>
@@ -109,14 +110,24 @@ export default function Home() {
               )}
 
               {status === "error" && (
-                <div className="rounded-2xl border border-rose-200 bg-white px-5 py-4">
-                  <p className="font-semibold text-ink-900">Could not read the MRZ</p>
-                  <p className="mt-1 text-sm text-ink-700/80">{error}</p>
-                  <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-700/70">
-                    <li>Use a straight-on photo where both MRZ lines are sharp.</li>
-                    <li>Avoid glare on the bottom of the page.</li>
-                    <li>Try adjusting the crop so the whole page is inside the frame.</li>
-                  </ul>
+                <div className="overflow-hidden rounded-2xl border border-rose-200 bg-white">
+                  <div className="flex items-center gap-3 border-b border-rose-100 bg-rose-50 px-5 py-4">
+                    <span className="grid size-9 place-items-center rounded-full bg-rose-100 font-mono text-rose-700">
+                      ✕
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] tracking-[0.25em] text-rose-700 uppercase">Not read</p>
+                      <p className="font-serif text-xl text-ink-900">Could not read the MRZ</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-3 px-5 py-4 text-sm text-ink-800">
+                    <p>{error}</p>
+                    <ul className="space-y-1 text-ink-700/70">
+                      <li>· Use a straight-on photo with both MRZ lines sharp</li>
+                      <li>· Avoid glare and shadows on the bottom of the page</li>
+                      <li>· Try adjusting the crop so the whole page is inside the frame</li>
+                    </ul>
+                  </div>
                 </div>
               )}
             </div>
@@ -124,6 +135,9 @@ export default function Home() {
         )}
       </main>
 
+      <footer className="border-t border-ink-900/10 px-5 py-5 text-center font-mono text-[11px] tracking-wider text-ink-700/50 uppercase">
+        Processed on this device · Images are never uploaded
+      </footer>
     </>
   );
 }
