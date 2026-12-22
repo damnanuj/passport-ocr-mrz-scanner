@@ -119,8 +119,8 @@ export function usePassportScan() {
     setState((s) => ({
       ...s,
       status: "scanning",
-      progress: "Straightening page",
-      log: ["Straightening page"],
+      progress: "Straightening the page",
+      log: ["Straightening the page"],
       error: "",
       result: null,
       notice: "",
@@ -157,7 +157,7 @@ export function usePassportScan() {
     let notice = "";
     if (!result?.valid && !isFull) {
       try {
-        const full = await scanPassport(crop.sourceUrl, (m) => onProgress(`Full photo: ${m}`));
+        const full = await scanPassport(crop.sourceUrl, (m) => onProgress(`${m}, full photo`));
         if (id !== runId.current) return;
         if (!result || full.score > result.score) {
           result = full;
