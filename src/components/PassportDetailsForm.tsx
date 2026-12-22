@@ -12,37 +12,36 @@ interface Props {
 interface FieldDef {
   key: FieldKey;
   label: string;
-  sub: string; // second language, as printed on passports
   verify: "check" | "code" | "read" | "none"; // how the value is confirmed
   wide?: boolean;
 }
 
 const FIELDS: FieldDef[] = [
-  { key: "lastName", label: "Surname", sub: "Nom", verify: "read", wide: true },
-  { key: "firstName", label: "Given names", sub: "Prénoms", verify: "read", wide: true },
-  { key: "passportNumber", label: "Passport No.", sub: "N° du passeport", verify: "check" },
-  { key: "gender", label: "Sex", sub: "Sexe", verify: "read" },
-  { key: "dateOfBirth", label: "Date of birth", sub: "Date de naissance", verify: "check" },
-  { key: "nationality", label: "Nationality", sub: "Nationalité", verify: "code" },
-  { key: "issuingCountry", label: "Issuing state", sub: "État émetteur", verify: "code" },
-  { key: "expiryDate", label: "Date of expiry", sub: "Date d'expiration", verify: "check" },
-  { key: "estimatedIssueDate", label: "Date of issue", sub: "Date de délivrance", verify: "none" },
+  { key: "lastName", label: "Surname", verify: "read", wide: true },
+  { key: "firstName", label: "Given names", verify: "read", wide: true },
+  { key: "passportNumber", label: "Passport number", verify: "check" },
+  { key: "gender", label: "Sex", verify: "read" },
+  { key: "dateOfBirth", label: "Date of birth", verify: "check" },
+  { key: "nationality", label: "Nationality", verify: "code" },
+  { key: "issuingCountry", label: "Issuing state", verify: "code" },
+  { key: "expiryDate", label: "Date of expiry", verify: "check" },
+  { key: "estimatedIssueDate", label: "Date of issue", verify: "none" },
 ];
 
 const INFERRED_HINT: Partial<Record<FieldKey, string>> = {
-  estimatedIssueDate: "Not in the MRZ · estimated as expiry minus 10 years",
-  issuingCountry: "Blank or unreadable in the MRZ · assumed same as nationality",
+  estimatedIssueDate: "Not in the MRZ. Estimated as expiry minus 10 years.",
+  issuingCountry: "Blank or unreadable in the MRZ. Assumed to be the nationality.",
 };
 
 const REVIEW_HINT: Partial<Record<FieldStatus, string>> = {
-  check: "Check digit failed · compare with the photo page",
-  missing: "Could not be read · please enter it",
-  partial: "Only the year is in the MRZ · add day and month",
+  check: "Check digit failed. Compare with the photo page.",
+  missing: "Could not be read. Please enter it.",
+  partial: "Only the year is in the MRZ. Add the day and month.",
 };
 
 function Badge({ status, verify }: { status: FieldStatus; verify: FieldDef["verify"] }) {
   const base =
-    "inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] tracking-wider whitespace-nowrap uppercase";
+    "inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap";
   if (status === "ok") {
     if (verify === "check") return <span className={`${base} bg-emerald-50 text-emerald-700`}>✓ Check digit</span>;
     if (verify === "code") return <span className={`${base} bg-emerald-50 text-emerald-700`}>✓ ISO code</span>;
@@ -99,15 +98,15 @@ export default function PassportDetailsForm({ result, onChange }: Props) {
       <div className="guilloche relative overflow-hidden rounded-2xl border border-paper-300 shadow-[0_20px_50px_-25px_rgba(11,27,51,0.45)]">
         <div className="flex items-center justify-between gap-3 bg-ink-900 px-5 py-3 text-white">
           <div>
-            <p className="font-mono text-[10px] tracking-[0.3em] text-gold-400 uppercase">Passport · Passeport</p>
+            <p className="text-xs text-gold-400">Passport</p>
             <p className="font-serif text-xl leading-tight">
               {details.issuingCountry ? countryTitle(details.issuingCountry) : "Unknown state"}
             </p>
           </div>
-          <div className="text-right font-mono">
-            <p className="text-[10px] tracking-widest text-white/50 uppercase">Type / Code</p>
-            <p className="text-sm text-gold-300">
-              P · {details.issuingCountry.match(/\(([A-Z]{3})\)/)?.[1] ?? "—"}
+          <div className="text-right">
+            <p className="text-xs text-white/50">Type / Code</p>
+            <p className="font-mono text-sm text-gold-300">
+              P / {details.issuingCountry.match(/\(([A-Z]{3})\)/)?.[1] ?? "—"}
             </p>
           </div>
         </div>
@@ -150,8 +149,7 @@ export default function PassportDetailsForm({ result, onChange }: Props) {
               >
                 <span className="flex min-w-0 items-center justify-between gap-2">
                   <span className="min-w-0 truncate text-[11px] text-ink-700/70">
-                    <span className="font-semibold tracking-wide text-ink-800 uppercase">{f.label}</span>
-                    <span className="text-ink-700/50"> / {f.sub}</span>
+                    <span className="font-medium text-ink-700/80">{f.label}</span>
                   </span>
                   <Badge status={s} verify={f.verify} />
                 </span>
@@ -173,10 +171,10 @@ export default function PassportDetailsForm({ result, onChange }: Props) {
         </form>
 
         <div className="border-t border-dashed border-paper-300 bg-paper-50/70 px-5 py-4">
-          <div className="mb-2 flex items-center justify-between font-mono text-[10px] tracking-[0.25em] text-gold-600 uppercase">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-ink-700/70">
             <span>Machine readable zone</span>
-            <span className="hidden tracking-normal text-ink-700/50 normal-case sm:inline">
-              hover a field to see its characters
+            <span className="hidden font-normal text-ink-700/50 sm:inline">
+              Hover a field to see its characters
             </span>
           </div>
           <MrzStrip lines={mrzLines} active={active} onHover={setActive} />
@@ -259,8 +257,8 @@ function Stat({ label, value, tone }: { label: string; value: string; tone: "goo
   const color = tone === "good" ? "text-emerald-600" : tone === "warn" ? "text-amber-600" : "text-ink-900";
   return (
     <div className="rounded-xl border border-ink-900/10 bg-white px-4 py-3">
-      <p className="font-mono text-[10px] tracking-[0.2em] text-ink-700/60 uppercase">{label}</p>
-      <p className={`mt-0.5 font-mono text-2xl font-semibold ${color}`}>{value}</p>
+      <p className="text-xs text-ink-700/60">{label}</p>
+      <p className={`mt-0.5 text-2xl font-semibold ${color}`}>{value}</p>
     </div>
   );
 }
