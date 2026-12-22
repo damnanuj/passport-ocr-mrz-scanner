@@ -27,22 +27,6 @@ const ATTEMPTS: Attempt[] = [
   { name: "sharpened", scale: 1.5, enhance: true, sharpen: true },
 ];
 
-// Plain names for the progress list.
-const PASS_NAMES: Record<string, string> = {
-  original: "original image",
-  contrast: "higher contrast",
-  upscaled: "enlarged image",
-  sharpened: "sharpened image",
-  "left half": "left half",
-  "right half": "right half",
-};
-
-const WORKER_STEPS: Record<string, string> = {
-  detecting: "Finding the MRZ",
-  ocrizing: "Reading the characters",
-  parsing: "Checking the data",
-};
-
 // Run only when no attempt passed every check digit.
 const HALVES: Attempt[] = [
   { name: "left half", scale: 2, enhance: true, keep: [0, 0.6] },
@@ -174,12 +158,11 @@ export async function scanPassport(
     if (result && (!best || result.score > best.score)) best = result;
   };
 
-  const read = async (attempt: Attempt): Promise<string[]> => {
-    const label = PASS_NAMES[attempt.name] ?? attempt.name;
-    onProgress?.(`Preparing ${label}`);
+  const read = async (attempt: Attempt, label: string): Promise<string[]> => {
+    onProgress?.(`${label}: preparing image`);
     try {
       const image = prepareImage(img, attempt);
-      const raw = await runWorker(image, (m) => onProgress?.(`${WORKER_STEPS[m] ?? m} (${label})`));
+      const raw = await runWorker(image, (m) => onProgress?.(`${label}: ${m}`));
       const lines = raw.ocrized ?? [];
       const result = readMrz(lines, attempt.name);
       log.push({ name: attempt.name, rawLines: lines, score: result?.score ?? null, error: raw.error });
@@ -194,8 +177,7 @@ export async function scanPassport(
 
   const fullReads: { name: string; lines: string[] }[] = [];
   for (const [i, attempt] of ATTEMPTS.entries()) {
-    if (i > 0) onProgress?.("Not every check digit passed, trying again");
-    const lines = await read(attempt);
+    const lines = await read(attempt, `Attempt ${i + 1}/${ATTEMPTS.length} (${attempt.name})`);
     if (lines.length) fullReads.push({ name: attempt.name, lines });
     consider(readMrz(lines, attempt.name));
     if (best?.valid) break;
@@ -205,8 +187,8 @@ export async function scanPassport(
   // every full read. Fixes lines whose start or end the OCR dropped.
   if (!best?.valid && fullReads.length) {
     const [left, right] = [
-      await read(HALVES[0]),
-      await read(HALVES[1]),
+      await read(HALVES[0], "Extra pass (left half)"),
+      await read(HALVES[1], "Extra pass (right half)"),
     ];
     for (const { name, lines } of fullReads) {
       const withLeft = left.length ? joinReads(left, lines) : lines;

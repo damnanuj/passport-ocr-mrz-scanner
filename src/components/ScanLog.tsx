@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 
-// What the scanner is doing, newest last.
+// Terminal style list of what the scanner is doing.
 export default function ScanLog({ lines }: { lines: string[] }) {
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -10,25 +10,27 @@ export default function ScanLog({ lines }: { lines: string[] }) {
   }, [lines.length]);
 
   return (
-    <div className="rounded-2xl border border-ink-900/10 bg-white">
-      <div className="flex items-center gap-3 border-b border-ink-900/10 px-5 py-4">
-        <span className="size-4 animate-spin rounded-full border-2 border-ink-900/15 border-t-ink-900" />
-        <p className="font-medium text-ink-900">Reading the passport…</p>
+    <div className="flex h-full min-h-72 flex-col overflow-hidden rounded-2xl border border-ink-900/20 bg-ink-950 shadow-[0_20px_50px_-25px_rgba(11,27,51,0.6)]">
+      <div className="flex items-center gap-2 border-b border-white/10 px-4 py-2.5">
+        <span className="size-2.5 rounded-full bg-rose-400/70" />
+        <span className="size-2.5 rounded-full bg-gold-400/70" />
+        <span className="size-2.5 rounded-full bg-emerald-400/70" />
+        <span className="ml-2 font-mono text-[11px] tracking-[0.2em] text-white/50 uppercase">
+          mrz-worker · on-device
+        </span>
       </div>
-      <ul className="max-h-80 overflow-y-auto px-5 py-3 text-sm leading-7">
+      <div className="max-h-96 flex-1 overflow-y-auto px-4 py-3 font-mono text-xs leading-6">
         {lines.map((line, i) => {
           const last = i === lines.length - 1;
           return (
-            <li key={i} className={last ? "text-ink-900" : "text-ink-700/50"}>
-              <span className={`mr-2 inline-block w-3 ${last ? "text-ink-900" : "text-emerald-600"}`}>
-                {last ? "•" : "✓"}
-              </span>
+            <div key={i} className={last ? "caret text-scan-400" : "text-white/55"}>
+              <span className={last ? "text-scan-400" : "text-emerald-400/80"}>{last ? "›" : "✓"}</span>{" "}
               {line}
-            </li>
+            </div>
           );
         })}
-      </ul>
-      <div ref={endRef} />
+        <div ref={endRef} />
+      </div>
     </div>
   );
 }
