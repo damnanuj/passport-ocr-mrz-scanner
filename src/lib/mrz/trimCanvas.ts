@@ -44,9 +44,15 @@ export function trimCanvas(canvas: HTMLCanvasElement): HTMLCanvasElement {
   const w = right - left + 1;
   const h = bottom - top + 1;
 
+  // Keep a white margin so the detector's crop box never runs off the edge.
+  const pad = Math.round(Math.max(w, h) * 0.04);
+
   const out = document.createElement("canvas");
-  out.width = w;
-  out.height = h;
-  out.getContext("2d")!.putImageData(ctx.getImageData(left, top, w, h), 0, 0);
+  out.width = w + pad * 2;
+  out.height = h + pad * 2;
+  const outCtx = out.getContext("2d")!;
+  outCtx.fillStyle = "#fff";
+  outCtx.fillRect(0, 0, out.width, out.height);
+  outCtx.putImageData(ctx.getImageData(left, top, w, h), pad, pad);
   return out;
 }
