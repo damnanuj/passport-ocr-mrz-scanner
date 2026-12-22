@@ -101,7 +101,7 @@ const asDigit = (c: string) => (/[0-9]/.test(c) ? c : TO_DIGIT[c] ?? null);
 const asLetter = (c: string) => (/[A-Z<]/.test(c) ? c : TO_LETTER[c] ?? null);
 const asSex = (c: string) => (/[MF<]/.test(c) ? c : TO_SEX[c] ?? null);
 
-function checkDigit(s: string): string {
+export function checkDigit(s: string): string {
   const weights = [7, 3, 1];
   let sum = 0;
   for (let i = 0; i < s.length; i++) {
