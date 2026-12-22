@@ -1,5 +1,6 @@
 "use client";
 
+import CropEditor from "@/components/CropEditor";
 import PassportDetailsForm from "@/components/PassportDetailsForm";
 import PassportDropzone from "@/components/PassportDropzone";
 import ScanPreview from "@/components/ScanPreview";
@@ -11,11 +12,21 @@ export default function Home() {
     progress,
     error,
     imageUrl,
+    crop,
     result,
-    scan,
+    notice,
+    select,
+    setQuad,
+    autoDetect,
+    selectFullImage,
+    confirmCrop,
+    editCrop,
     reset,
     updateDetails,
   } = usePassportScan();
+
+  const secondary =
+    "w-fit rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50";
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-5 py-10">
@@ -32,24 +43,49 @@ export default function Home() {
         </p>
       </header>
 
-      {!imageUrl ? (
-        <PassportDropzone onFile={scan} />
+      {status === "cropping" && crop ? (
+        <section className="mx-auto w-full max-w-3xl">
+          <CropEditor
+            imageUrl={crop.sourceUrl}
+            width={crop.width}
+            height={crop.height}
+            quad={crop.quad}
+            detected={Boolean(crop.detectedQuad)}
+            onChange={setQuad}
+            onAutoDetect={autoDetect}
+            onFullImage={selectFullImage}
+            onConfirm={confirmCrop}
+            onCancel={reset}
+          />
+        </section>
+      ) : status === "idle" || (!imageUrl && status !== "error") ? (
+        <PassportDropzone onFile={select} />
       ) : (
         <section className="grid gap-6 lg:grid-cols-2">
           <div className="flex flex-col gap-3">
-            <ScanPreview imageUrl={imageUrl} status={status} progress={progress} />
-            <button
-              type="button"
-              onClick={reset}
-              className="w-fit rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-            >
-              Scan another
-            </button>
+            {imageUrl && <ScanPreview imageUrl={imageUrl} status={status} progress={progress} />}
+            <div className="flex flex-wrap gap-2">
+              {crop && status !== "scanning" && (
+                <button type="button" onClick={editCrop} className={secondary}>
+                  Adjust crop
+                </button>
+              )}
+              <button type="button" onClick={reset} className={secondary}>
+                Scan another
+              </button>
+            </div>
           </div>
 
           <div>
             {status === "success" && result && (
-              <PassportDetailsForm result={result} onChange={updateDetails} />
+              <div className="flex flex-col gap-3">
+                {notice && (
+                  <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                    {notice}
+                  </p>
+                )}
+                <PassportDetailsForm result={result} onChange={updateDetails} />
+              </div>
             )}
 
             {status === "error" && (
