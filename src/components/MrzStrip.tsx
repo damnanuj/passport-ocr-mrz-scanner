@@ -23,11 +23,11 @@ export const FIELD_COLORS: Partial<Record<SegmentKind, string>> = {
 const LEGEND: { kind: SegmentKind; label: string }[] = [
   { kind: "lastName", label: "Surname" },
   { kind: "firstName", label: "Given names" },
-  { kind: "passportNumber", label: "Passport No." },
+  { kind: "passportNumber", label: "Passport number" },
   { kind: "nationality", label: "Country" },
-  { kind: "dateOfBirth", label: "Birth" },
+  { kind: "dateOfBirth", label: "Date of birth" },
   { kind: "gender", label: "Sex" },
-  { kind: "expiryDate", label: "Expiry" },
+  { kind: "expiryDate", label: "Date of expiry" },
 ];
 
 function segmentAt(segs: Segment[], line: number, i: number) {
@@ -90,7 +90,7 @@ export default function MrzStrip({ lines, active, onHover }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-ink-700/80">
+      <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink-700/70">
         {LEGEND.map(({ kind, label }) => (
           <span key={kind} className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-3 rounded" style={{ backgroundColor: FIELD_COLORS[kind] }} />
@@ -98,10 +98,10 @@ export default function MrzStrip({ lines, active, onHover }: Props) {
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-emerald-500" /> Check digit ok
+          <span className="size-1.5 rounded-full bg-emerald-500" /> Check digit matches
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-1.5 rounded-full bg-rose-500" /> Check digit failed
+          <span className="size-1.5 rounded-full bg-rose-500" /> Check digit does not match
         </span>
       </div>
     </div>
