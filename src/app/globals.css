@@ -3,11 +3,50 @@
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-serif-display);
+}
+
+@theme {
+  /* Passport cover */
+  --color-ink-950: #06111f;
+  --color-ink-900: #0b1b33;
+  --color-ink-800: #13294b;
+  --color-ink-700: #1d3a66;
+  --color-ink-600: #2d5089;
+  /* Emblem gold */
+  --color-gold-300: #ecd9a4;
+  --color-gold-400: #dfc078;
+  --color-gold-500: #c9a24a;
+  --color-gold-600: #a7832f;
+  /* Data page paper */
+  --color-paper-50: #fbf8f0;
+  --color-paper-100: #f6f0e1;
+  --color-paper-200: #ebe1c8;
+  --color-paper-300: #d9caa4;
+  /* Scanner light */
+  --color-scan-400: #2dd4bf;
 }
 
 body {
-  background: #f8fafc;
-  color: #18181b;
+  background: #eef1f6;
+  color: #0b1b33;
+}
+
+/* Fine wavy security print, like the background of a data page. */
+.guilloche {
+  background-color: var(--color-paper-50);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Cg fill='none' stroke='%23c9a24a' stroke-opacity='0.16' stroke-width='0.7'%3E%3Cpath d='M0 20 Q15 5 30 20 T60 20 T90 20 T120 20'/%3E%3Cpath d='M0 26 Q15 11 30 26 T60 26 T90 26 T120 26'/%3E%3Cpath d='M0 14 Q15 -1 30 14 T60 14 T90 14 T120 14'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 80% 20%, rgba(45, 80, 137, 0.06), transparent 60%);
+}
+
+/* Same idea on the navy cover. */
+.guilloche-dark {
+  background-color: var(--color-ink-900);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='60' viewBox='0 0 160 60'%3E%3Cg fill='none' stroke='%23dfc078' stroke-opacity='0.07' stroke-width='0.8'%3E%3Cpath d='M0 30 Q20 8 40 30 T80 30 T120 30 T160 30'/%3E%3Cpath d='M0 38 Q20 16 40 38 T80 38 T120 38 T160 38'/%3E%3Cpath d='M0 22 Q20 0 40 22 T80 22 T120 22 T160 22'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at 15% 0%, rgba(201, 162, 74, 0.14), transparent 55%),
+    linear-gradient(180deg, var(--color-ink-900), var(--color-ink-950));
 }
 
 @keyframes scan {
@@ -22,4 +61,42 @@ body {
 
 .scan-line {
   animation: scan 2.4s ease-in-out infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret::after {
+  content: "▌";
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes stamp {
+  0% {
+    transform: rotate(-12deg) scale(1.6);
+    opacity: 0;
+  }
+  70% {
+    transform: rotate(-8deg) scale(0.95);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+}
+
+.stamp {
+  animation: stamp 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-line,
+  .caret::after,
+  .stamp {
+    animation: none;
+  }
 }
