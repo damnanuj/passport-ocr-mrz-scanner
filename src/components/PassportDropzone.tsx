@@ -142,10 +142,15 @@ export default function PassportDropzone({ onFile }: Props) {
             ["Align", "Page corners are detected. Drag them to fit, the page is straightened."],
             ["Read", "The MRZ is located and read by OCR in a Web Worker, on this device."],
             ["Verify", "Check digits confirm the passport number and dates. Errors are repaired."],
-          ].map(([t, d]) => (
-            <li key={t} className="rounded-xl border border-ink-900/10 bg-white p-4">
-              <p className="text-sm font-semibold text-ink-900">{t}</p>
-              <p className="mt-0.5 text-sm text-ink-700/70">{d}</p>
+          ].map(([t, d], i) => (
+            <li key={t} className="flex gap-3 rounded-xl border border-ink-900/10 bg-white p-4">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-ink-900 text-xs font-semibold text-white">
+                {i + 1}
+              </span>
+              <div>
+                <p className="text-sm font-semibold text-ink-900">{t}</p>
+                <p className="mt-0.5 text-sm text-ink-700/70">{d}</p>
+              </div>
             </li>
           ))}
         </ol>
