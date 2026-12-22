@@ -1,4 +1,5 @@
 import { trimCanvas } from "./trimCanvas";
+import { joinReads } from "./normalize";
 import { readMrz } from "./toPassportDetails";
 import type { AttemptLog, MrzWorkerResult, PassportResult, ScanProgress } from "./types";
 
@@ -13,6 +14,9 @@ interface Attempt {
   scale: "auto" | number;
   enhance: boolean;
   sharpen?: boolean;
+  // Part of the width to keep, the rest is blanked. Used to read each half
+  // of an MRZ photographed at an angle on its own.
+  keep?: [number, number];
 }
 
 // Tried in order until every check digit matches.
@@ -21,6 +25,12 @@ const ATTEMPTS: Attempt[] = [
   { name: "contrast", scale: "auto", enhance: true },
   { name: "upscaled", scale: 2, enhance: true },
   { name: "sharpened", scale: 1.5, enhance: true, sharpen: true },
+];
+
+// Run only when no attempt passed every check digit.
+const HALVES: Attempt[] = [
+  { name: "left half", scale: 2, enhance: true, keep: [0, 0.6] },
+  { name: "right half", scale: 2, enhance: true, keep: [0.4, 1] },
 ];
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -93,7 +103,15 @@ function prepareImage(img: HTMLImageElement, attempt: Attempt): string {
   if (attempt.enhance) stretchContrast(ctx, canvas.width, canvas.height);
   if (attempt.sharpen) sharpen(ctx, canvas.width, canvas.height);
 
-  return trimCanvas(canvas).toDataURL("image/png");
+  const out = trimCanvas(canvas);
+  if (attempt.keep) {
+    const g = out.getContext("2d")!;
+    const [from, to] = attempt.keep;
+    g.fillStyle = "#fff";
+    g.fillRect(0, 0, out.width * from, out.height);
+    g.fillRect(out.width * to, 0, out.width * (1 - to), out.height);
+  }
+  return out.toDataURL("image/png");
 }
 
 function runWorker(image: string, onProgress?: ScanProgress): Promise<MrzWorkerResult> {
@@ -132,28 +150,54 @@ export async function scanPassport(
   onProgress?: ScanProgress
 ): Promise<PassportResult> {
   const img = await loadImage(src);
-  let best: PassportResult | null = null;
+  let best = null as PassportResult | null;
   let lastError = "";
   const log: AttemptLog[] = [];
 
-  for (const [i, attempt] of ATTEMPTS.entries()) {
-    const label = `Attempt ${i + 1}/${ATTEMPTS.length} (${attempt.name})`;
+  const consider = (result: PassportResult | null) => {
+    if (result && (!best || result.score > best.score)) best = result;
+  };
+
+  const read = async (attempt: Attempt, label: string): Promise<string[]> => {
     onProgress?.(`${label}: preparing image`);
     try {
       const image = prepareImage(img, attempt);
       const raw = await runWorker(image, (m) => onProgress?.(`${label}: ${m}`));
-      const result = readMrz(raw.ocrized ?? [], attempt.name);
-      log.push({ name: attempt.name, rawLines: raw.ocrized ?? [], score: result?.score ?? null, error: raw.error });
-      if (!result) {
-        lastError = raw.error || "MRZ found but could not be read";
-      } else if (!best || result.score > best.score) {
-        best = result;
-      }
+      const lines = raw.ocrized ?? [];
+      const result = readMrz(lines, attempt.name);
+      log.push({ name: attempt.name, rawLines: lines, score: result?.score ?? null, error: raw.error });
+      if (!result) lastError = raw.error || "MRZ found but could not be read";
+      return lines;
     } catch (err) {
       lastError = err instanceof Error ? err.message : "Scan failed";
       log.push({ name: attempt.name, rawLines: [], score: null, error: lastError });
+      return [];
     }
+  };
+
+  const fullReads: { name: string; lines: string[] }[] = [];
+  for (const [i, attempt] of ATTEMPTS.entries()) {
+    const lines = await read(attempt, `Attempt ${i + 1}/${ATTEMPTS.length} (${attempt.name})`);
+    if (lines.length) fullReads.push({ name: attempt.name, lines });
+    consider(readMrz(lines, attempt.name));
     if (best?.valid) break;
+  }
+
+  // Not fully valid: read each half on its own and join the pieces with
+  // every full read. Fixes lines whose start or end the OCR dropped.
+  if (!best?.valid && fullReads.length) {
+    const [left, right] = [
+      await read(HALVES[0], "Extra pass (left half)"),
+      await read(HALVES[1], "Extra pass (right half)"),
+    ];
+    for (const { name, lines } of fullReads) {
+      const withLeft = left.length ? joinReads(left, lines) : lines;
+      consider(readMrz(withLeft, `${name} + left half`));
+      if (right.length) {
+        consider(readMrz(joinReads(withLeft, right), `${name} + both halves`));
+        consider(readMrz(joinReads(lines, right), `${name} + right half`));
+      }
+    }
   }
 
   // Nothing passed a check: the text is too noisy to trust.

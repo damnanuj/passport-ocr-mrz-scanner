@@ -247,3 +247,56 @@ export function normalizeLines(
 
   return { line1, line2, partialNames, docTruncated };
 }
+
+/* ---------- Joining partial reads ----------
+ * Photos taken at an angle make characters on one side bigger than on the
+ * other, and the OCR then drops the side that does not match. Reading each
+ * half on its own and joining the pieces where they overlap recovers them.
+ */
+
+const MIN_OVERLAP = 6;
+
+// Longest common substring of a and b, preferring matches further right in a.
+function longestOverlap(a: string, b: string): { i: number; j: number; len: number } | null {
+  let best = { i: 0, j: 0, len: 0 };
+  let prev = new Array<number>(b.length + 1).fill(0);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = new Array<number>(b.length + 1).fill(0);
+    for (let j = 1; j <= b.length; j++) {
+      if (a[i - 1] !== b[j - 1]) continue;
+      cur[j] = prev[j - 1] + 1;
+      // Filler runs match anywhere, so require at least one non-filler.
+      const run = a.slice(i - cur[j], i);
+      if (cur[j] >= best.len && /[A-Z0-9]/.test(run)) {
+        best = { i: i - cur[j], j: j - cur[j], len: cur[j] };
+      }
+    }
+    prev = cur;
+  }
+  return best.len >= MIN_OVERLAP ? best : null;
+}
+
+/** Joins two reads of one line: `start` covers the left, `end` the right. */
+export function joinLine(start: string, end: string): string | null {
+  const a = clean(start);
+  const b = clean(end);
+  const m = longestOverlap(a, b);
+  if (!m) return null;
+  return a.slice(0, m.i) + b.slice(m.j);
+}
+
+/** Joins two OCR results line by line, pairing lines from the bottom. */
+export function joinReads(start: string[], end: string[]): string[] {
+  const a = start.map(clean).filter((l) => l.length >= 10);
+  const b = end.map(clean).filter((l) => l.length >= 10);
+  const n = Math.max(a.length, b.length);
+  const out: string[] = [];
+  for (let k = 1; k <= n; k++) {
+    const la = a[a.length - k];
+    const lb = b[b.length - k];
+    const joined = la && lb ? joinLine(la, lb) : null;
+    // Keep whichever piece is longer when they do not overlap.
+    out.unshift(joined ?? ((la?.length ?? 0) >= (lb?.length ?? 0) ? la : lb));
+  }
+  return out;
+}
