@@ -7,9 +7,13 @@ The image never leaves the device.
 
 - Upload, drag and drop, or capture with the phone camera
 - Detects the MRZ (machine readable zone) and reads it with OCR in a Web Worker
-- Parses TD3 passport MRZ and checks the check digits
-- Fills an editable form: name, passport number, gender, nationality, DOB, expiry
-- Shows the raw MRZ lines and copies the result as JSON
+- Repairs common OCR mistakes (O/0, I/1, dropped fillers, cut off lines)
+  using the MRZ check digits
+- Tries several image variants (contrast, upscale, sharpen) and keeps the best read
+- Fills an editable form: name, passport number, gender, DOB, nationality and
+  issuing country (full names), expiry and estimated issue date
+- Marks each field as verified, to review or missing
+- Shows the corrected MRZ, every attempt, and copies the result as JSON
 
 ## How it works
 
@@ -17,7 +21,13 @@ The image never leaves the device.
 2. The result is sent to a Web Worker (`public/mrz/mrz-worker.js`) that runs
    [mrz-detection](https://github.com/image-js/mrz-detection) on top of
    [image-js](https://github.com/image-js/image-js) to locate and OCR the MRZ.
-3. The parsed fields are mapped to readable values (`src/lib/mrz`).
+3. The OCR lines are repaired: line 2 is anchored on its date block and check
+   digits, letters and digits are swapped by position, and country codes are
+   matched against the ISO list (`src/lib/mrz/normalize.ts`).
+4. The lines are parsed with [mrz](https://github.com/cheminfo/mrz) and mapped
+   to readable values (`src/lib/mrz/toPassportDetails.ts`).
+5. If not every check digit passes, the scan is retried with other image
+   variants and the best result is shown.
 
 ## Tech
 
