@@ -1,15 +1,27 @@
 "use client";
 
+import AppHeader from "@/components/AppHeader";
 import CropEditor from "@/components/CropEditor";
 import PassportDetailsForm from "@/components/PassportDetailsForm";
 import PassportDropzone from "@/components/PassportDropzone";
+import ScanLog from "@/components/ScanLog";
 import ScanPreview from "@/components/ScanPreview";
-import { usePassportScan } from "@/hooks/usePassportScan";
+import type { Step } from "@/components/StepIndicator";
+import { usePassportScan, type ScanStatus } from "@/hooks/usePassportScan";
+
+const STEP: Record<ScanStatus, Step> = {
+  idle: 0,
+  cropping: 1,
+  scanning: 2,
+  success: 3,
+  error: 3,
+};
 
 export default function Home() {
   const {
     status,
     progress,
+    log,
     error,
     imageUrl,
     crop,
@@ -26,77 +38,90 @@ export default function Home() {
   } = usePassportScan();
 
   const secondary =
-    "w-fit rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50";
+    "rounded-lg border border-ink-900/15 bg-white px-4 py-2 text-sm font-medium text-ink-900 hover:bg-paper-50";
+  const showDropzone = status === "idle" || (!imageUrl && status !== "error" && status !== "cropping");
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-5 py-10">
-      <header className="flex flex-col gap-2">
-        <span className="w-fit rounded-full bg-teal-50 px-3 py-1 text-xs font-medium text-teal-700">
-          Runs fully in your browser
-        </span>
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900">
-          Passport MRZ Scanner
-        </h1>
-        <p className="max-w-2xl text-zinc-600">
-          Upload a photo of a passport data page. The machine readable zone is
-          detected and read on-device in a Web Worker. Nothing is uploaded.
-        </p>
-      </header>
+    <>
+      <AppHeader step={STEP[status]} />
 
-      {status === "cropping" && crop ? (
-        <section className="mx-auto w-full max-w-3xl">
-          <CropEditor
-            imageUrl={crop.sourceUrl}
-            width={crop.width}
-            height={crop.height}
-            quad={crop.quad}
-            detected={Boolean(crop.detectedQuad)}
-            onChange={setQuad}
-            onAutoDetect={autoDetect}
-            onFullImage={selectFullImage}
-            onConfirm={confirmCrop}
-            onCancel={reset}
-          />
-        </section>
-      ) : status === "idle" || (!imageUrl && status !== "error") ? (
-        <PassportDropzone onFile={select} />
-      ) : (
-        <section className="grid gap-6 lg:grid-cols-2">
-          <div className="flex flex-col gap-3">
-            {imageUrl && <ScanPreview imageUrl={imageUrl} status={status} progress={progress} />}
-            <div className="flex flex-wrap gap-2">
-              {crop && status !== "scanning" && (
-                <button type="button" onClick={editCrop} className={secondary}>
-                  Adjust crop
-                </button>
-              )}
-              <button type="button" onClick={reset} className={secondary}>
-                Scan another
-              </button>
-            </div>
-          </div>
-
-          <div>
-            {status === "success" && result && (
-              <div className="flex flex-col gap-3">
-                {notice && (
-                  <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
-                    {notice}
-                  </p>
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-5 py-8 sm:py-10">
+        {status === "cropping" && crop ? (
+          <section className="mx-auto w-full max-w-4xl">
+            <CropEditor
+              imageUrl={crop.sourceUrl}
+              width={crop.width}
+              height={crop.height}
+              quad={crop.quad}
+              detected={Boolean(crop.detectedQuad)}
+              onChange={setQuad}
+              onAutoDetect={autoDetect}
+              onFullImage={selectFullImage}
+              onConfirm={confirmCrop}
+              onCancel={reset}
+            />
+          </section>
+        ) : showDropzone ? (
+          <PassportDropzone onFile={select} />
+        ) : (
+          <section className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="flex flex-col gap-3 lg:sticky lg:top-6">
+              {imageUrl && <ScanPreview imageUrl={imageUrl} status={status} progress={progress} />}
+              <div className="flex flex-wrap gap-2">
+                {crop && status !== "scanning" && (
+                  <button type="button" onClick={editCrop} className={secondary}>
+                    ← Adjust crop
+                  </button>
                 )}
-                <PassportDetailsForm result={result} onChange={updateDetails} />
+                <button type="button" onClick={reset} className={secondary}>
+                  Scan another passport
+                </button>
               </div>
-            )}
+            </div>
 
-            {status === "error" && (
-              <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                <p className="font-medium">Could not read the MRZ</p>
-                <p className="mt-1">{error}</p>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
-    </main>
+            <div className="flex flex-col gap-4">
+              {status === "scanning" && <ScanLog lines={log} />}
+
+              {status === "success" && result && (
+                <>
+                  {notice && (
+                    <p className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-800">
+                      {notice}
+                    </p>
+                  )}
+                  <PassportDetailsForm result={result} onChange={updateDetails} />
+                </>
+              )}
+
+              {status === "error" && (
+                <div className="overflow-hidden rounded-2xl border border-rose-200 bg-white">
+                  <div className="flex items-center gap-3 border-b border-rose-100 bg-rose-50 px-5 py-4">
+                    <span className="grid size-9 place-items-center rounded-full bg-rose-100 font-mono text-rose-700">
+                      ✕
+                    </span>
+                    <div>
+                      <p className="font-mono text-[10px] tracking-[0.25em] text-rose-700 uppercase">Not read</p>
+                      <p className="font-serif text-xl text-ink-900">Could not read the MRZ</p>
+                    </div>
+                  </div>
+                  <div className="flex flex-col gap-3 px-5 py-4 text-sm text-ink-800">
+                    <p>{error}</p>
+                    <ul className="space-y-1 text-ink-700/70">
+                      <li>· Use a straight-on photo with both MRZ lines sharp</li>
+                      <li>· Avoid glare and shadows on the bottom of the page</li>
+                      <li>· Try adjusting the crop so the whole page is inside the frame</li>
+                    </ul>
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+      </main>
+
+      <footer className="border-t border-ink-900/10 py-5 text-center font-mono text-[11px] tracking-wider text-ink-700/50 uppercase">
+        Processed on this device · Images are never uploaded
+      </footer>
+    </>
   );
 }
