@@ -11,8 +11,7 @@ export default function Home() {
     progress,
     error,
     imageUrl,
-    mrzLines,
-    details,
+    result,
     scan,
     reset,
     updateDetails,
@@ -49,12 +48,8 @@ export default function Home() {
           </div>
 
           <div>
-            {status === "success" && details && (
-              <PassportDetailsForm
-                details={details}
-                mrzLines={mrzLines}
-                onChange={updateDetails}
-              />
+            {status === "success" && result && (
+              <PassportDetailsForm result={result} onChange={updateDetails} />
             )}
 
             {status === "error" && (

@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { scanPassport, toPassportDetails } from "@/lib/mrz";
-import type { PassportDetails } from "@/lib/mrz";
+import { scanPassport } from "@/lib/mrz";
+import type { PassportDetails, PassportResult } from "@/lib/mrz";
 
 export type ScanStatus = "idle" | "scanning" | "success" | "error";
 
@@ -11,8 +11,7 @@ interface ScanState {
   progress: string;
   error: string;
   imageUrl: string | null;
-  mrzLines: string[];
-  details: PassportDetails | null;
+  result: PassportResult | null;
 }
 
 const initialState: ScanState = {
@@ -20,8 +19,7 @@ const initialState: ScanState = {
   progress: "",
   error: "",
   imageUrl: null,
-  mrzLines: [],
-  details: null,
+  result: null,
 };
 
 export function usePassportScan() {
@@ -47,18 +45,7 @@ export function usePassportScan() {
         if (id === runId.current) setState((s) => ({ ...s, progress }));
       });
       if (id !== runId.current) return;
-
-      if (!result.parsed?.fields) {
-        throw new Error(result.error || "No MRZ found. Try a sharper, well lit photo.");
-      }
-
-      setState((s) => ({
-        ...s,
-        status: "success",
-        progress: "",
-        mrzLines: result.ocrized ?? [],
-        details: toPassportDetails(result.parsed!),
-      }));
+      setState((s) => ({ ...s, status: "success", progress: "", result }));
     } catch (err) {
       if (id !== runId.current) return;
       setState((s) => ({
@@ -75,8 +62,14 @@ export function usePassportScan() {
     setState(initialState);
   }, []);
 
+  // Edited fields are marked "ok": the user has confirmed them.
   const updateDetails = useCallback((patch: Partial<PassportDetails>) => {
-    setState((s) => (s.details ? { ...s, details: { ...s.details, ...patch } } : s));
+    setState((s) => {
+      if (!s.result) return s;
+      const status = { ...s.result.status };
+      for (const k of Object.keys(patch) as (keyof PassportDetails)[]) status[k] = "ok";
+      return { ...s, result: { ...s.result, details: { ...s.result.details, ...patch }, status } };
+    });
   }, []);
 
   return { ...state, scan, reset, updateDetails };
