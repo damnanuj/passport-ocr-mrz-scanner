@@ -61,7 +61,12 @@ export default function PassportDetailsForm({ result, onChange }: Props) {
       <form className="grid grid-cols-1 gap-4 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
         {FIELDS.map(({ key, label }) => {
           const s = status[key];
-          const hint = s === "inferred" ? INFERRED_HINT[key] : STATUS[s].hint;
+          const hint =
+            key === "lastName" && s === "ok" && !details.lastName
+              ? "No surname on this passport, only given names"
+              : s === "inferred"
+                ? INFERRED_HINT[key]
+                : STATUS[s].hint;
           return (
             <label key={key} className="flex flex-col gap-1.5">
               <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-600">
