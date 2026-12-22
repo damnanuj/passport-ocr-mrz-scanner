@@ -3,7 +3,7 @@
 Read passport details from a photo of the data page. Everything runs in the
 browser, so the image is never uploaded anywhere.
 
-**Live demo:** https://passport-ocr-mrz-scanner.vercel.app
+**Live demo:** https://passport-ocr-mrz-scanner-damnanuj.vercel.app
 
 ![Result](docs/screenshots/4-result.png)
 
