@@ -6,6 +6,8 @@ The image never leaves the device.
 ## Features
 
 - Upload, drag and drop, or capture with the phone camera
+- Detects the passport page corners and suggests a crop; drag the corners to
+  adjust, then the page is straightened (perspective corrected) before scanning
 - Detects the MRZ (machine readable zone) and reads it with OCR in a Web Worker
 - Repairs common OCR mistakes (O/0, I/1, dropped fillers, cut off lines)
   using the MRZ check digits
@@ -17,6 +19,10 @@ The image never leaves the device.
 
 ## How it works
 
+0. The page corners are found with Sobel edges and a Hough line transform
+   (`src/lib/crop`). The chosen quad is warped to a flat rectangle. If the crop
+   scan does not pass every check digit, the full photo is scanned too and the
+   better result is kept.
 1. The image is drawn to a canvas, converted to grayscale and trimmed of white borders.
 2. The result is sent to a Web Worker (`public/mrz/mrz-worker.js`) that runs
    [mrz-detection](https://github.com/image-js/mrz-detection) on top of
