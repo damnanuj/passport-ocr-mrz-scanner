@@ -60,13 +60,28 @@ export default function CropEditor({
   const mask = `M0,0H${width}V${height}H0Z M${quad.map((p) => `${p.x},${p.y}`).join(" L")}Z`;
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex justify-center rounded-2xl border border-zinc-200 bg-zinc-900 p-3">
+    <div className="overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-[0_20px_50px_-25px_rgba(11,27,51,0.45)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-900/10 px-5 py-3">
+        <div>
+          <p className="font-mono text-[11px] tracking-[0.25em] text-gold-600 uppercase">Step 02 · Align</p>
+          <p className="font-serif text-xl text-ink-900">Fit the frame to the data page</p>
+        </div>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] tracking-wider uppercase ${
+            detected ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
+          }`}
+        >
+          <span className={`size-1.5 rounded-full ${detected ? "bg-emerald-500" : "bg-amber-500"}`} />
+          {detected ? "Edges detected" : "Edges not found"}
+        </span>
+      </div>
+
+      <div className="guilloche-dark flex justify-center p-4 sm:p-6">
         <div className="relative">
           <img
             src={imageUrl}
             alt="Passport to crop"
-            className="block max-h-[62vh] w-auto max-w-full select-none"
+            className="block max-h-[48vh] w-auto max-w-full rounded-sm select-none"
             draggable={false}
           />
           <svg
@@ -77,69 +92,80 @@ export default function CropEditor({
             onPointerUp={() => setDragging(null)}
             onPointerCancel={() => setDragging(null)}
           >
-            <path d={mask} fill="rgba(9,9,11,0.55)" fillRule="evenodd" />
+            <path d={mask} fill="rgba(6,17,31,0.62)" fillRule="evenodd" />
             <polygon
               points={points}
               fill="none"
-              stroke="#2dd4bf"
-              strokeWidth={r * 0.28}
+              stroke="var(--color-gold-400)"
+              strokeWidth={r * 0.22}
               strokeLinejoin="round"
             />
             {quad.map((p, i) => (
-              <circle
-                key={i}
-                cx={p.x}
-                cy={p.y}
-                r={dragging === i ? r * 1.3 : r}
-                fill="rgba(13,148,136,0.35)"
-                stroke="#fff"
-                strokeWidth={r * 0.22}
-                className="cursor-grab active:cursor-grabbing"
-                onPointerDown={(e) => {
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                  setDragging(i);
-                }}
-              />
+              <g key={i}>
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={(dragging === i ? 1.35 : 1) * r * 1.6}
+                  fill="transparent"
+                  className="cursor-grab active:cursor-grabbing"
+                  onPointerDown={(e) => {
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    setDragging(i);
+                  }}
+                />
+                <circle
+                  cx={p.x}
+                  cy={p.y}
+                  r={dragging === i ? r * 1.3 : r}
+                  fill="var(--color-ink-900)"
+                  fillOpacity={0.55}
+                  stroke="var(--color-gold-300)"
+                  strokeWidth={r * 0.22}
+                  pointerEvents="none"
+                />
+                <circle cx={p.x} cy={p.y} r={r * 0.25} fill="var(--color-gold-300)" pointerEvents="none" />
+              </g>
             ))}
           </svg>
         </div>
       </div>
 
-      <p className="text-sm text-zinc-600">
-        {detected
-          ? "Passport edges detected. Drag the corners to adjust, then scan."
-          : "Could not find the page edges. Drag the corners onto the passport page, or scan the full image."}
-      </p>
-
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={onConfirm}
-          className="rounded-lg bg-teal-600 px-5 py-2 text-sm font-medium text-white hover:bg-teal-700"
-        >
-          Crop and scan
-        </button>
-        <button
-          type="button"
-          onClick={onAutoDetect}
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-        >
-          Auto detect
-        </button>
-        <button
-          type="button"
-          onClick={onFullImage}
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
-        >
-          Full image
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-500 hover:text-zinc-800"
-        >
-          Choose another
-        </button>
+      <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="text-sm text-ink-700/80">
+          {detected
+            ? "Drag the gold corners onto the edges of the photo page, then read the MRZ."
+            : "Drag the gold corners onto the photo page, or scan the full image."}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="rounded-lg px-3 py-2 text-sm font-medium text-ink-700/70 hover:text-ink-900"
+          >
+            Choose another
+          </button>
+          <button
+            type="button"
+            onClick={onAutoDetect}
+            className="rounded-lg border border-ink-900/15 px-3 py-2 text-sm font-medium text-ink-900 hover:bg-paper-50"
+          >
+            Auto detect
+          </button>
+          <button
+            type="button"
+            onClick={onFullImage}
+            className="rounded-lg border border-ink-900/15 px-3 py-2 text-sm font-medium text-ink-900 hover:bg-paper-50"
+          >
+            Full image
+          </button>
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="rounded-lg bg-ink-900 px-5 py-2 text-sm font-medium text-white shadow-sm hover:bg-ink-800 focus-visible:ring-4 focus-visible:ring-gold-400/40 focus-visible:outline-none"
+          >
+            Crop and read MRZ →
+          </button>
+        </div>
       </div>
     </div>
   );

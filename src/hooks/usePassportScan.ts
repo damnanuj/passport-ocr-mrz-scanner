@@ -18,6 +18,7 @@ interface CropState {
 interface ScanState {
   status: ScanStatus;
   progress: string;
+  log: string[]; // progress history, shown as a scan log
   error: string;
   imageUrl: string | null; // cropped image that was scanned
   crop: CropState | null;
@@ -28,6 +29,7 @@ interface ScanState {
 const initialState: ScanState = {
   status: "idle",
   progress: "",
+  log: [],
   error: "",
   imageUrl: null,
   crop: null,
@@ -114,9 +116,22 @@ export function usePassportScan() {
     if (!img || !crop) return;
     const id = ++runId.current;
 
-    setState((s) => ({ ...s, status: "scanning", progress: "Cropping", error: "", result: null, notice: "" }));
+    setState((s) => ({
+      ...s,
+      status: "scanning",
+      progress: "Straightening page",
+      log: ["Straightening page"],
+      error: "",
+      result: null,
+      notice: "",
+    }));
     const onProgress = (progress: string) => {
-      if (id === runId.current) setState((s) => ({ ...s, progress }));
+      if (id !== runId.current) return;
+      setState((s) => ({
+        ...s,
+        progress,
+        log: s.log[s.log.length - 1] === progress ? s.log : [...s.log, progress].slice(-40),
+      }));
     };
     const isFull =
       crop.quad[0].x === 0 && crop.quad[0].y === 0 &&
