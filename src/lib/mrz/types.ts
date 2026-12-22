@@ -21,8 +21,9 @@ export type FieldKey =
  * check: read, but a check digit failed, so review it
  * missing: could not be read
  * inferred: not in the MRZ, worked out from other fields
+ * partial: only part is in the MRZ (a year without month and day)
  */
-export type FieldStatus = "ok" | "check" | "missing" | "inferred";
+export type FieldStatus = "ok" | "check" | "missing" | "inferred" | "partial";
 
 export interface PassportDetails {
   firstName: string;

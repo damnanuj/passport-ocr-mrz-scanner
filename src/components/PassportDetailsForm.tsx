@@ -25,17 +25,20 @@ const STATUS: Record<FieldStatus, { dot: string; hint: string }> = {
   check: { dot: "bg-amber-500", hint: "Check digit failed, please verify" },
   missing: { dot: "bg-red-500", hint: "Could not be read, please enter it" },
   inferred: { dot: "bg-sky-500", hint: "" },
+  partial: { dot: "bg-amber-500", hint: "Only the year is in the MRZ, please add day and month" },
 };
 
 const INFERRED_HINT: Partial<Record<FieldKey, string>> = {
   estimatedIssueDate: "Not in the MRZ, estimated from expiry (10 year validity)",
-  issuingCountry: "Not readable, assumed same as nationality",
+  issuingCountry: "Blank or unreadable in the MRZ, assumed same as nationality",
 };
 
 export default function PassportDetailsForm({ result, onChange }: Props) {
   const [copied, setCopied] = useState(false);
   const { details, status, mrzLines, valid } = result;
-  const needsReview = Object.values(status).filter((s) => s === "check" || s === "missing").length;
+  const needsReview = Object.values(status).filter(
+    (s) => s === "check" || s === "missing" || s === "partial"
+  ).length;
 
   const copyJson = async () => {
     await navigator.clipboard.writeText(JSON.stringify(details, null, 2));
@@ -77,7 +80,7 @@ export default function PassportDetailsForm({ result, onChange }: Props) {
                 value={details[key]}
                 onChange={(e) => onChange({ [key]: e.target.value })}
                 className={`rounded-lg border px-3 py-2 text-sm text-zinc-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 ${
-                  s === "check" || s === "missing" ? "border-amber-300 bg-amber-50/40" : "border-zinc-300"
+                  s === "check" || s === "missing" || s === "partial" ? "border-amber-300 bg-amber-50/40" : "border-zinc-300"
                 }`}
               />
               {hint && <span className="text-[11px] text-zinc-400">{hint}</span>}

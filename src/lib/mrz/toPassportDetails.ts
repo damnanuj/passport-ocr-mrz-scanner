@@ -25,6 +25,15 @@ function parseYymmdd(value: string | null | undefined, kind: "birth" | "expiry")
 
 const format = ({ y, m, d }: Ymd) => `${String(d).padStart(2, "0")}-${MONTHS[m - 1]}-${y}`;
 
+// ICAO allows unknown month / day ("00" or "<<"). Keep the year in that case.
+function parseYearOnly(value: string, kind: "birth" | "expiry"): number | null {
+  const m = /^(\d{2})(00|<<)(00|<<)$/.exec(value);
+  if (!m) return null;
+  const yy = Number(m[1]);
+  const currentYY = new Date().getFullYear() % 100;
+  return (kind === "expiry" || yy <= currentYY ? 2000 : 1900) + yy;
+}
+
 // Most passports are valid for 10 years, issued the day after expiry minus 10y.
 function estimateIssue(expiry: Ymd): string {
   const date = new Date(Date.UTC(expiry.y - 10, expiry.m - 1, expiry.d + 1));
@@ -109,6 +118,9 @@ export function readMrz(rawLines: string[], attempt: string): PassportResult | n
 
   const dob = parseYymmdd(value("birthDate"), "birth");
   const expiry = parseYymmdd(value("expirationDate"), "expiry");
+  // Year only, when the MRZ leaves month and day blank.
+  const dobYear = dob ? null : parseYearOnly(line2.slice(13, 19), "birth");
+  const expiryYear = expiry ? null : parseYearOnly(line2.slice(21, 27), "expiry");
   const issuing = line1Usable && !issuingFilled ? value("issuingState") : null;
   const nationality = value("nationality");
 
@@ -130,9 +142,13 @@ export function readMrz(rawLines: string[], attempt: string): PassportResult | n
     // Issuing state is usually the holder's nationality when unreadable.
     issuingCountry: countryName(issuing ?? nationality),
     gender: gender(value("sex")),
-    dateOfBirth: dob ? format(dob) : "",
-    expiryDate: expiry ? format(expiry) : "",
-    estimatedIssueDate: expiry ? estimateIssue(expiry) : "",
+    dateOfBirth: dob ? format(dob) : dobYear ? String(dobYear) : "",
+    expiryDate: expiry ? format(expiry) : expiryYear ? String(expiryYear) : "",
+    estimatedIssueDate: expiry
+      ? estimateIssue(expiry)
+      : expiryYear
+        ? String(expiryYear - 10)
+        : "",
   };
 
   const st: Record<FieldKey, FieldStatus> = {
@@ -156,9 +172,13 @@ export function readMrz(rawLines: string[], attempt: string): PassportResult | n
         ? "inferred"
         : "missing",
     gender: details.gender ? status("sex") : "missing",
-    dateOfBirth: dob ? status("birthDate", "birthDateCheckDigit") : "missing",
-    expiryDate: expiry ? status("expirationDate", "expirationDateCheckDigit") : "missing",
-    estimatedIssueDate: expiry ? "inferred" : "missing",
+    dateOfBirth: dob ? status("birthDate", "birthDateCheckDigit") : dobYear ? "partial" : "missing",
+    expiryDate: expiry
+      ? status("expirationDate", "expirationDateCheckDigit")
+      : expiryYear
+        ? "partial"
+        : "missing",
+    estimatedIssueDate: expiry || expiryYear ? "inferred" : "missing",
   };
 
   // Fields that passed, with longer names breaking ties between attempts.
