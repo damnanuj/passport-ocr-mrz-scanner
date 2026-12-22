@@ -46,8 +46,8 @@ export default function PassportDropzone({ onFile }: Props) {
       >
         {/* Blank data page, showing where things are expected. */}
         <div className="flex items-center justify-between border-b border-paper-200 px-6 py-3">
-          <span className="font-serif text-lg text-ink-800">Passport · Data page</span>
-          <span className="font-mono text-[11px] tracking-widest text-ink-600/60 uppercase">Type P</span>
+          <span className="font-serif text-lg text-ink-800">Passport data page</span>
+          <span className="text-xs text-ink-600/60">Type P</span>
         </div>
 
         <div className="relative flex flex-col items-center gap-6 px-6 pt-10 pb-6 text-center sm:px-10">
@@ -75,7 +75,7 @@ export default function PassportDropzone({ onFile }: Props) {
               {dragging ? "Release to scan" : "Drop the photo page here"}
             </p>
             <p className="mt-1 text-sm text-ink-700/70">
-              The two MRZ lines at the bottom must be visible · PNG, JPEG or WebP
+              The two MRZ lines at the bottom must be visible. PNG, JPEG or WebP.
             </p>
           </div>
 
@@ -101,7 +101,7 @@ export default function PassportDropzone({ onFile }: Props) {
 
         {/* MRZ zone placeholder */}
         <div className="border-t border-dashed border-gold-500/50 bg-paper-100/80 px-4 py-3 sm:px-6">
-          <div className="mb-1 flex items-center justify-between font-mono text-[10px] tracking-widest text-gold-600 uppercase">
+          <div className="mb-1 flex items-center justify-between text-xs text-gold-600">
             <span>Machine readable zone</span>
             <span>2 × 44</span>
           </div>
@@ -136,30 +136,25 @@ export default function PassportDropzone({ onFile }: Props) {
       </div>
 
       <aside className="flex flex-col gap-4">
-        <h2 className="font-mono text-[11px] tracking-[0.25em] text-ink-600 uppercase">How it works</h2>
+        <h2 className="text-sm font-semibold text-ink-900">How it works</h2>
         <ol className="flex flex-col gap-3">
           {[
             ["Align", "Page corners are detected. Drag them to fit, the page is straightened."],
             ["Read", "The MRZ is located and read by OCR in a Web Worker, on this device."],
             ["Verify", "Check digits confirm the passport number and dates. Errors are repaired."],
-          ].map(([t, d], i) => (
-            <li key={t} className="flex gap-3 rounded-xl border border-ink-900/10 bg-white p-4">
-              <span className="font-mono text-xs text-gold-600">0{i + 2}</span>
-              <div>
-                <p className="text-sm font-semibold text-ink-900">{t}</p>
-                <p className="mt-0.5 text-sm text-ink-700/70">{d}</p>
-              </div>
+          ].map(([t, d]) => (
+            <li key={t} className="rounded-xl border border-ink-900/10 bg-white p-4">
+              <p className="text-sm font-semibold text-ink-900">{t}</p>
+              <p className="mt-0.5 text-sm text-ink-700/70">{d}</p>
             </li>
           ))}
         </ol>
 
         <div className="rounded-xl border border-gold-500/30 bg-gold-300/15 p-4">
-          <p className="font-mono text-[11px] tracking-widest text-gold-600 uppercase">Tips for a clean read</p>
-          <ul className="mt-2 space-y-1.5 text-sm text-ink-800">
-            <li>· Lay the passport flat in good light</li>
-            <li>· Keep both MRZ lines fully in frame</li>
-            <li>· Avoid glare on the bottom lines</li>
-          </ul>
+          <p className="text-sm font-semibold text-ink-900">Tips for a clean read</p>
+          <p className="mt-1.5 text-sm text-ink-800/80">
+            Lay the passport flat in good light, keep both MRZ lines in frame and avoid glare on them.
+          </p>
         </div>
       </aside>
     </div>

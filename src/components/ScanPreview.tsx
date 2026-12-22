@@ -14,10 +14,10 @@ export default function ScanPreview({ imageUrl, status, progress }: Props) {
 
   return (
     <div className="guilloche-dark overflow-hidden rounded-2xl border border-ink-900/20 p-4 shadow-[0_20px_50px_-25px_rgba(11,27,51,0.6)]">
-      <div className="mb-3 flex items-center justify-between font-mono text-[11px] tracking-[0.2em] uppercase">
+      <div className="mb-3 flex items-center justify-between text-xs">
         <span className="text-gold-400">Document image</span>
         <span className={scanning ? "text-scan-400" : ok ? "text-emerald-400" : "text-white/50"}>
-          {scanning ? "● Reading" : ok ? "● Read" : status === "error" ? "● Not read" : ""}
+          {scanning ? "Reading" : ok ? "Read" : status === "error" ? "Not read" : ""}
         </span>
       </div>
 
@@ -39,7 +39,7 @@ export default function ScanPreview({ imageUrl, status, progress }: Props) {
                 : "border-gold-400/50"
           }`}
         >
-          <span className="absolute top-1 right-2 rounded bg-ink-950/70 px-1.5 py-0.5 font-mono text-[9px] tracking-widest text-gold-300 uppercase">
+          <span className="absolute top-1 right-2 rounded bg-ink-950/70 px-1.5 py-0.5 text-[10px] text-gold-300">
             MRZ zone
           </span>
         </div>

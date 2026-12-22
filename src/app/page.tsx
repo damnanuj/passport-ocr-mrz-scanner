@@ -116,16 +116,15 @@ export default function Home() {
                       ✕
                     </span>
                     <div>
-                      <p className="font-mono text-[10px] tracking-[0.25em] text-rose-700 uppercase">Not read</p>
                       <p className="font-serif text-xl text-ink-900">Could not read the MRZ</p>
                     </div>
                   </div>
                   <div className="flex flex-col gap-3 px-5 py-4 text-sm text-ink-800">
                     <p>{error}</p>
                     <ul className="space-y-1 text-ink-700/70">
-                      <li>· Use a straight-on photo with both MRZ lines sharp</li>
-                      <li>· Avoid glare and shadows on the bottom of the page</li>
-                      <li>· Try adjusting the crop so the whole page is inside the frame</li>
+                      <li>Use a straight-on photo with both MRZ lines sharp.</li>
+                      <li>Avoid glare and shadows on the bottom of the page.</li>
+                      <li>Try adjusting the crop so the whole page is inside the frame.</li>
                     </ul>
                   </div>
                 </div>
@@ -135,8 +134,8 @@ export default function Home() {
         )}
       </main>
 
-      <footer className="border-t border-ink-900/10 px-5 py-5 text-center font-mono text-[11px] tracking-wider text-ink-700/50 uppercase">
-        Processed on this device · Images are never uploaded
+      <footer className="border-t border-ink-900/10 px-5 py-5 text-center text-xs text-ink-700/50">
+        Processed on this device. Images are never uploaded.
       </footer>
     </>
   );

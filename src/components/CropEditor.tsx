@@ -65,11 +65,10 @@ export default function CropEditor({
     <div className="overflow-hidden rounded-2xl border border-ink-900/10 bg-white shadow-[0_20px_50px_-25px_rgba(11,27,51,0.45)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink-900/10 px-5 py-3">
         <div>
-          <p className="font-mono text-[11px] tracking-[0.25em] text-gold-600 uppercase">Step 02 · Align</p>
           <p className="font-serif text-xl text-ink-900">Fit the frame to the data page</p>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-mono text-[11px] tracking-wider uppercase ${
+          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium uppercase ${
             detected ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"
           }`}
         >
@@ -130,7 +129,7 @@ export default function CropEditor({
             ))}
           </svg>
         </div>
-        <p className="mt-4 flex items-center justify-center gap-2 text-center font-mono text-[11px] tracking-wider text-white/60 uppercase">
+        <p className="mt-4 flex items-center justify-center gap-2 text-center text-xs text-white/60 uppercase">
           <DragIcon />
           {detected ? "Drag the gold corners to fit the page" : "Drag the corners onto the page"}
         </p>
