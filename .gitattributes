@@ -1,0 +1,2 @@
+* text=auto eol=lf
+public/mrz/*.js -diff linguist-vendored
